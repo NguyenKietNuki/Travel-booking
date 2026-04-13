@@ -1,0 +1,96 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: travel-mysql
+    restart: always
+    env_file: ./.env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD} 
+      MYSQL_DATABASE: travel_booking
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: travel-phpmyadmin
+    restart: always
+    env_file: ./.env
+    environment:
+      PMA_HOST: db  
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_ROOT_PASSWORD}
+    ports:
+      - "8081:80"
+volumes:
+  mysql_data:
+
+# version: '3.8'
+# services:
+#   # 1. DỊCH VỤ DATABASE: MYSQL (Tên service: db)
+#   db:
+#     container_name: travel-mysql
+#     image: mysql:8.0
+#     restart: always
+#     # Nạp biến môi trường DB_ROOT_PASSWORD từ file .env
+#     environment:
+#       MYSQL_ROOT_PASSWORD: 123456
+#       MYSQL_DATABASE: travel_booking
+#     ports:
+#       - "3306:3306"
+#     volumes:
+#       - mysql_data:/var/lib/mysql
+#     healthcheck:
+#       # Kiểm tra bằng mật khẩu hardcode
+#       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456"]
+#       interval: 5s
+#       timeout: 10s
+#       retries: 5
+#       start_period: 20s # Thời gian khởi động ban đầu
+
+#   # 2. DỊCH VỤ PHP MYADMIN (Quản lý DB qua web)
+#   phpmyadmin:
+#     image: phpmyadmin/phpmyadmin
+#     container_name: travel-phpmyadmin
+#     restart: always
+#     environment:
+#       PMA_HOST: db # Trỏ tới tên service MySQL
+#       PMA_USER: root
+#       PMA_PASSWORD: 123456
+#     ports:
+#       - "8081:80" # Truy cập tại http://localhost:8081
+#     depends_on:
+#       - db
+
+#   # 3. DỊCH VỤ BACKEND CHÍNH: Spring Boot Web App (Tên service: backend)
+#   backend:
+#     container_name: backend-service
+#     build:
+#       context: ./backend 
+#       dockerfile: Dockerfile
+#     ports:
+#       - "8080:8080"
+#     restart: always
+#     environment:
+#       # Kết nối tới container 'db'
+#       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/travel_booking?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+#       SPRING_DATASOURCE_USERNAME: root
+#       SPRING_DATASOURCE_PASSWORD: 123456
+#     depends_on:
+#       - db
+
+#   # 4. DỊCH VỤ FRONTEND: Vite/React App (Tên service: frontend)
+#   frontend:
+#     container_name: frontend-service
+#     build:
+#       context: ./frontend 
+#       dockerfile: Dockerfile
+#     ports:
+#       - "5173:80" # 
+#     restart: always
+#     depends_on:
+#       - backend # Chỉ còn phụ thuộc vào Backend chính
+
+# # Định nghĩa volume để lưu trữ dữ liệu MySQL bền vững
+# volumes:
+#   mysql_data:
